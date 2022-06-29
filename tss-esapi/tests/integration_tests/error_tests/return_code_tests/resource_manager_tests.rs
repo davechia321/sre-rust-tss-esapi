@@ -47,6 +47,12 @@ macro_rules! test_valid_conversion {
             std::stringify!(BaseError::$base_error)
         );
 
+        assert_eq!(
+            BaseError::$base_error,
+            expected_resmgr_rc.base_error(),
+            "base_error() did not return the expected "
+        );
+
         let actual_rc = ReturnCode::try_from(expected_tss_rc)
             .expect("Failed to convert TSS2_RC into a ReturnCode");
 
@@ -161,11 +167,11 @@ fn test_valid_conversions() {
 
 #[test]
 fn test_invalid_conversions() {
-    let tss_invalid_fapi_rc =
+    let tss_invalid_resmgr_rc =
         TSS2_RESMGR_RC_LAYER | (TSS2_LAYER_IMPLEMENTATION_SPECIFIC_OFFSET + 1);
     assert_eq!(
-        ReturnCode::try_from(tss_invalid_fapi_rc),
+        ReturnCode::try_from(tss_invalid_resmgr_rc),
         Err(Error::WrapperError(WrapperErrorKind::InvalidParam)),
-        "Converting invalid FAPI layer resposne code did not produce the expected error"
+        "Converting invalid RESMGR layer resposne code did not produce the expected error"
     );
 }
